@@ -2,7 +2,7 @@
 
 Official JavaScript client for the public API of [Brain Security](https://startbrain.io) (startbrain.io), a cybersecurity awareness company (security awareness training for CISOs and their employees, plus AI literacy).
 
-The API is public, read-only and needs no key. It returns the same data as the website: the product catalogue, use cases, public prices (EUR, excluding VAT) and languages. There is no write API.
+The API is public, read-only and needs no key. It returns the same data as the website: the product catalogue, use cases and languages. There is no write API.
 
 - API documentation: https://startbrain.io/developers/
 - OpenAPI 3.1 specification: https://startbrain.io/api/v1/openapi.json
@@ -24,7 +24,6 @@ const brain = createClient();
 
 const { data: products } = await brain.listProducts({ lang: 'en-us', theme: 'cyber' });
 const { data: cyberCup } = await brain.getProduct('cyber-cup', { lang: 'en-us' });
-const pricing = await brain.getPricing();
 ```
 
 | Method | Endpoint |
@@ -32,7 +31,6 @@ const pricing = await brain.getPricing();
 | `listProducts({ lang, theme, status, ids, limit, offset, cursor })` | `GET /api/v1/products` |
 | `getProduct(idOrSlug, { lang })` | `GET /api/v1/products/{id}` |
 | `listUseCases({ lang })` | `GET /api/v1/use-cases` |
-| `getPricing()` | `GET /api/v1/pricing` |
 | `listLanguages()` | `GET /api/v1/languages` |
 | `getOpenAPI()` | `GET /api/v1/openapi.json` |
 

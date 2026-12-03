@@ -22,8 +22,8 @@ test('talks to the official API on startbrain.io by default', async () => {
   // the package is the official SDK of startbrain.io: its default target must be the real public API
   assert.equal(DEFAULT_BASE_URL, 'https://startbrain.io/api/v1');
   const fetch = fakeFetch();
-  await createClient({ fetch }).getPricing();
-  assert.equal(fetch.calls[0].url.href, 'https://startbrain.io/api/v1/pricing');
+  await createClient({ fetch }).listLanguages();
+  assert.equal(fetch.calls[0].url.href, 'https://startbrain.io/api/v1/languages');
 });
 
 test('only reads: no method override, no credentials, no API key', async () => {
@@ -33,7 +33,6 @@ test('only reads: no method override, no credentials, no API key', async () => {
   await brain.listProducts();
   await brain.getProduct('cyber-cup');
   await brain.listUseCases();
-  await brain.getPricing();
   await brain.listLanguages();
   await brain.getOpenAPI();
   for (const { init } of fetch.calls) {
@@ -43,7 +42,7 @@ test('only reads: no method override, no credentials, no API key', async () => {
   }
   assert.deepEqual(fetch.calls.map(c => c.url.pathname), [
     '/api/v1/products', '/api/v1/products/cyber-cup', '/api/v1/use-cases',
-    '/api/v1/pricing', '/api/v1/languages', '/api/v1/openapi.json',
+    '/api/v1/languages', '/api/v1/openapi.json',
   ]);
 });
 
@@ -85,13 +84,13 @@ test('API errors become StartbrainError with the problem+json document', async (
 
 test('an error without a JSON body still reports the HTTP status', async () => {
   const brain = createClient({ fetch: fakeFetch(503, '<html>') });
-  await assert.rejects(brain.getPricing(), { name: 'StartbrainError', status: 503, message: 'HTTP 503: not a JSON response' });
+  await assert.rejects(brain.listLanguages(), { name: 'StartbrainError', status: 503, message: 'HTTP 503: not a JSON response' });
 });
 
 test('a 200 that is not JSON is an error, never a silent null', async () => {
   // e.g. a wrong baseUrl pointing at an HTML page: the caller must not get null typed as data
   const brain = createClient({ fetch: fakeFetch(200, '<html>') });
-  await assert.rejects(brain.getPricing(), { name: 'StartbrainError', status: 200 });
+  await assert.rejects(brain.listLanguages(), { name: 'StartbrainError', status: 200 });
 });
 
 test('custom base URL, trailing slash tolerated', async () => {
@@ -109,4 +108,11 @@ test('package metadata ties the package to startbrain.io and the startbrain GitH
   assert.equal(pkg.bugs.url, 'https://github.com/startbrain/startbrain-js/issues');
   assert.deepEqual(pkg.files, ['index.js', 'index.d.ts']);
   assert.deepEqual(pkg.dependencies, undefined);
+});
+
+test('getPricing is deprecated: rejects with the demo phrase and makes no network call', async () => {
+  // startbrain.io no longer publishes prices; the method stays so existing callers fail with a clear message
+  const fetch = fakeFetch();
+  await assert.rejects(createClient({ fetch }).getPricing(), /Pricing is shared on request: book a demo at https:\/\/startbrain\.io\/en-us\/book-a-demo\//);
+  assert.equal(fetch.calls.length, 0);
 });

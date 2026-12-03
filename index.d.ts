@@ -60,25 +60,6 @@ export interface UseCase {
   links: { products: string[] };
 }
 
-export interface Offer {
-  id: string;
-  name: string;
-  price: number;
-  priceCurrency: string;
-  unit: string;   // 'pack' | 'year' today
-  kind: string;   // 'credits' | 'kiosk_licence' today; new values may appear within v1
-  price_following_years?: number;
-}
-
-export interface Pricing {
-  currency: string;
-  vat: string;
-  source?: string;
-  offers: Offer[];
-  notes?: string[];
-  links: Record<string, string>;
-}
-
 export interface ListProductsParams {
   lang?: Lang;
   theme?: 'cyber' | 'ia';
@@ -93,7 +74,8 @@ export interface Client {
   listProducts(params?: ListProductsParams): Promise<{ data: ProductSummary[]; lang: Lang; pagination: Pagination }>;
   getProduct(idOrSlug: string, options?: { lang?: Lang }): Promise<{ data: Product }>;
   listUseCases(options?: { lang?: Lang }): Promise<{ data: UseCase[]; lang: Lang; pagination: Pagination }>;
-  getPricing(): Promise<Pricing>;
+  /** @deprecated Pricing is shared on request: book a demo at https://startbrain.io/en-us/book-a-demo/. Always rejects, no network call. */
+  getPricing(): Promise<never>;
   listLanguages(): Promise<{ data: Array<{ code: Lang; label: string; home: string }> }>;
   getOpenAPI(): Promise<Record<string, unknown>>;
 }
