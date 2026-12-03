@@ -37,7 +37,8 @@ export function createClient({ baseUrl = DEFAULT_BASE_URL, fetch: fetchImpl } = 
       return get(`/products/${idOrSlug}`, { lang });
     },
     listUseCases: ({ lang } = {}) => get('/use-cases', { lang }),
-    getPricing: () => get('/pricing'),
+    // deprecated: the pricing endpoint no longer exists, no network call is made
+    getPricing: () => Promise.reject(new Error('Pricing is shared on request: book a demo at https://startbrain.io/en-us/book-a-demo/')),
     listLanguages: () => get('/languages'),
     getOpenAPI: () => get('/openapi.json'),
   };
